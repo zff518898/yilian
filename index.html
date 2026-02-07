@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成人依恋风格测试（ECR）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f5f7fa; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background-color: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); overflow: hidden; }
+        
+        /* 头部样式 */
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white; padding: 30px; text-align: center;
+        }
+        header h1 { font-size: 2.2rem; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 15px; }
+        .subtitle { font-size: 1.2rem; opacity: 0.9; margin-bottom: 20px; }
+        .disclaimer {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid #ffcc00; padding: 15px; border-radius: 5px;
+            text-align: left; margin-top: 20px; font-size: 0.95rem;
+        }
+        
+        /* 卡片样式 */
+        .card { background-color: white; border-radius: 10px; padding: 30px; margin: 20px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); }
+        .hidden { display: none !important; }
+        
+        /* 选项说明 */
+        .options-info {
+            display: flex; flex-wrap: wrap; justify-content: space-between; margin: 25px 0; gap: 10px;
+        }
+        .option-item {
+            flex: 1; min-width: 120px; background-color: #f0f5ff; padding: 12px; border-radius: 8px; text-align: center;
+        }
+        .option-label {
+            display: inline-block; width: 30px; height: 30px; background-color: #6a11cb;
+            color: white; border-radius: 50%; line-height: 30px; margin-right: 10px; font-weight: bold;
+        }
+        
+        /* 按钮样式 */
+        .btn-primary, .btn-secondary {
+            padding: 14px 28px; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 600;
+            cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-primary { background-color: #6a11cb; color: white; }
+        .btn-primary:hover { background-color: #5a0db3; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3); }
+        .btn-secondary { background-color: #f0f5ff; color: #6a11cb; border: 2px solid #6a11cb; }
+        .btn-secondary:hover { background-color: #e1e9ff; }
+        .actions { display: flex; justify-content: center; gap: 20px; margin-top: 30px; }
+        
+        /* 问题样式 */
+        #questions-container { margin: 25px 0; }
+        .question { margin-bottom: 25px; padding-bottom: 25px; border-bottom: 1px solid #eee; }
+        .question:last-child { border-bottom: none; }
+        .question-text { font-size: 1.1rem; margin-bottom: 15px; color: #333; font-weight: 600; }
+        .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .option {
+            background-color: #f8f9fa; border: 2px solid #e9ecef; border-radius: 8px; padding: 12px 15px;
+            cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center;
+        }
+        .option:hover { background-color: #e9ecef; }
+        .option.selected { background-color: #e1f0ff; border-color: #6a11cb; color: #6a11cb; }
+        .option input { margin-right: 10px; }
+        .navigation {
+            display: flex; justify-content: space-between; align-items: center; margin-top: 30px;
+            padding-top: 20px; border-top: 1px solid #eee;
+        }
+        #page-info { font-weight: 600; color: #6a11cb; }
+        
+        /* 进度条 */
+        .progress-container { margin: 20px 0; }
+        .progress-bar { height: 10px; background-color: #e9ecef; border-radius: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6a11cb, #2575fc); border-radius: 5px; transition: width 0.5s ease; }
+        .progress-text { text-align: center; margin-top: 10px; font-weight: 600; color: #6a11cb; }
+        
+        /* 结果部分 */
+        .score-category { margin-bottom: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 10px; }
+        .score-category h3 { margin-bottom: 15px; color: #6a11cb; font-size: 1.4rem; }
+        .score-bar { height: 25px; background-color: #e9ecef; border-radius: 12px; overflow: hidden; margin-bottom: 15px; }
+        .score-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6a11cb, #2575fc); border-radius: 12px; transition: width 1.5s ease; }
+        .score-details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .score-details p { margin: 0; font-weight: 600; }
+        
+        /* 依恋风格卡片 */
+        .attachment-card {
+            border-radius: 10px; padding: 25px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        .attachment-card:hover { transform: translateY(-5px); }
+        .attachment-card h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; font-size: 1.4rem; }
+        
+        /* 依恋风格颜色 */
+        .secure-attachment { background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); border-left: 6px solid #28a745; }
+        .anxious-attachment { background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); border-left: 6px solid #ffc107; }
+        .avoidant-attachment { background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%); border-left: 6px solid #17a2b8; }
+        .fearful-attachment { background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%); border-left: 6px solid #dc3545; }
+        
+        /* 结果解读和建议 */
+        #interpretation, #recommendations { margin-top: 30px; padding: 25px; background-color: #f8f9fa; border-radius: 10px; }
+        #interpretation h3, #recommendations h3 { margin-bottom: 15px; color: #6a11cb; display: flex; align-items: center; gap: 10px; }
+        .recommendation-item { background-color: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; border-left: 4px solid #6a11cb; }
+        
+        /* 页脚 */
+        footer { background-color: #f8f9fa; padding: 20px; text-align: center; color: #666; font-size: 0.9rem; line-height: 1.5; border-top: 1px solid #eee; }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container { border-radius: 0; }
+            header h1 { font-size: 1.8rem; flex-direction: column; gap: 10px; }
+            .card { padding: 20px; margin: 10px; }
+            .options { grid-template-columns: 1fr; }
+            .score-details { grid-template-columns: 1fr; gap: 10px; }
+            .actions { flex-direction: column; }
+            .btn-primary, .btn-secondary { width: 100%; margin-bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-heart"></i> 成人依恋风格测试（ECR）</h1>
+            <p class="subtitle">亲密关系体验量表 - 评估您的依恋风格</p>
+            <div class="disclaimer">
+                <p><strong>重要提示：</strong>本测试基于Brennan等人（1998）开发的亲密关系体验量表（ECR），用于评估成人在亲密关系中的依恋风格。测试结果仅供参考，不能替代专业心理评估。</p>
+            </div>
+        </header>
+
+        <main>
+            <!-- 说明部分 -->
+            <section id="instructions" class="card">
+                <h2><i class="fas fa-info-circle"></i> 测试说明</h2>
+                <p>本测试包含36个问题，旨在评估您在亲密关系中的感受和行为。请根据您在过去亲密关系中的<strong>真实感受和典型行为</strong>来选择答案。</p>
+                <p>每个问题有7个选项：</p>
+                <div class="options-info">
+                    <div class="option-item"><span class="option-label">1</span> 非常不同意</div>
+                    <div class="option-item"><span class="option-label">2</span> 不同意</div>
+                    <div class="option-item"><span class="option-label">3</span> 有点不同意</div>
+                    <div class="option-item"><span class="option-label">4</span> 中立</div>
+                    <div class="option-item"><span class="option-label">5</span> 有点同意</div>
+                    <div class="option-item"><span class="option-label">6</span> 同意</div>
+                    <div class="option-item"><span class="option-label">7</span> 非常同意</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text">请回答所有问题以获得准确结果</div>
+                </div>
+                <button id="start-btn" class="btn-primary">开始测试</button>
+            </section>
+
+            <!-- 问卷部分 -->
+            <section id="questionnaire" class="card hidden">
+                <h2><i class="fas fa-clipboard-list"></i> 成人依恋风格测试（ECR）</h2>
+                <div id="questions-container"></div>
+                <div class="navigation">
+                    <button id="prev-btn" class="btn-secondary"><i class="fas fa-arrow-left"></i> 上一题</button>
+                    <span id="page-info">第 <span id="current-page">1</span> 题 / 共 36 题</span>
+                    <button id="next-btn" class="btn-secondary">下一题 <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <button id="submit-btn" class="btn-primary hidden">查看结果</button>
+            </section>
+
+            <!-- 结果部分 -->
+            <section id="results" class="card hidden">
+                <h2><i class="fas fa-chart-bar"></i> 测试结果</h2>
+                
+                <div class="score-category">
+                    <h3>您的依恋风格维度得分</h3>
+                    <div class="score-bar">
+                        <div id="anxiety-bar" class="score-fill"></div>
+                    </div>
+                    <div class="score-details">
+                        <p>焦虑维度: <span id="anxiety-score">0</span> / 7</p>
+                        <p>回避维度: <span id="avoidance-score">0</span> / 7</p>
+                        <p>主要风格: <span id="primary-style">安全型</span></p>
+                    </div>
+                </div>
+                
+                <div id="attachment-style">
+                    <h3><i class="fas fa-user-heart"></i> 您的依恋风格</h3>
+                    <div id="attachment-style-content"></div>
+                </div>
+                
+                <div id="interpretation">
+                    <h3><i class="fas fa-comment-medical"></i> 结果解读</h3>
+                    <div id="interpretation-content"></div>
+                </div>
+                
+                <div id="recommendations">
+                    <h3><i class="fas fa-hands-helping"></i> 建议</h3>
+                    <div id="recommendations-content"></div>
+                </div>
+                
+                <div class="actions">
+                    <button id="restart-btn" class="btn-secondary"><i class="fas fa-redo"></i> 重新测试</button>
+                    <button id="print-btn" class="btn-secondary"><i class="fas fa-print"></i> 打印结果</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>成人依恋风格测试（ECR） - 亲密关系体验量表</p>
+            <p>参考: Brennan, K. A., Clark, C. L., & Shaver, P. R. (1998). Self-report measurement of adult attachment: An integrative overview.</p>
+            <p>© 2023 心理健康工具 | 仅供教育参考使用</p>
+        </footer>
+    </div>
+
+    <script>
+        // ECR量表完整36个问题
+        const ecrQuestions = [
+            { id: 1, text: "我常常担心伴侣不是真的爱我", category: "anxiety" },
+            { id: 2, text: "我比较习惯跟别人保持一定的距离", category: "avoidance" },
+            { id: 3, text: "我担心如果我不在了，伴侣不会想念我", category: "anxiety" },
+            { id: 4, text: "我发现自己很难完全信任别人", category: "avoidance" },
+            { id: 5, text: "我常常担心伴侣会离开我", category: "anxiety" },
+            { id: 6, text: "我不喜欢跟别人太亲近", category: "avoidance" },
+            { id: 7, text: "我需要很多安慰来确认伴侣是爱我的", category: "anxiety" },
+            { id: 8, text: "当别人想跟我亲近时，我会感到紧张", category: "avoidance" },
+            { id: 9, text: "我担心被抛弃", category: "anxiety" },
+            { id: 10, text: "我避免跟别人建立亲密关系", category: "avoidance" },
+            { id: 11, text: "当伴侣不和我在一起时，我会感到焦虑", category: "anxiety" },
+            { id: 12, text: "我发现自己很难依赖别人", category: "avoidance" },
+            { id: 13, text: "我常常担心伴侣会对我失去兴趣", category: "anxiety" },
+            { id: 14, text: "我不习惯向别人表露自己的情感", category: "avoidance" },
+            { id: 15, text: "我担心如果伴侣了解真实的我，就不会再爱我了", category: "anxiety" },
+            { id: 16, text: "我宁愿不跟别人太亲密", category: "avoidance" },
+            { id: 17, text: "我常常思考我的亲密关系是否会持续", category: "anxiety" },
+            { id: 18, text: "分享内心深处的感受让我感到不自在", category: "avoidance" },
+            { id: 19, text: "我常常感觉自己对伴侣的需求太多了", category: "anxiety" },
+            { id: 20, text: "我发现向别人求助很困难", category: "avoidance" },
+            { id: 21, text: "当伴侣不立即回复我时，我会感到不安", category: "anxiety" },
+            { id: 22, text: "我喜欢保持独立，不依赖他人", category: "avoidance" },
+            { id: 23, text: "我经常检查伴侣是否还在乎我", category: "anxiety" },
+            { id: 24, text: "我尽量避免让自己处于需要依赖他人的境地", category: "avoidance" },
+            { id: 25, text: "我担心自己不够好，配不上伴侣的爱", category: "anxiety" },
+            { id: 26, text: "跟别人保持情感上的距离让我感到更安全", category: "avoidance" },
+            { id: 27, text: "我很容易因为伴侣的行为而感到受伤", category: "anxiety" },
+            { id: 28, text: "我通常自己处理问题，不寻求他人的帮助", category: "avoidance" },
+            { id: 29, text: "我需要伴侣持续的关注和肯定", category: "anxiety" },
+            { id: 30, text: "我不喜欢别人太依赖我", category: "avoidance" },
+            { id: 31, text: "我常常担心伴侣会爱上别人", category: "anxiety" },
+            { id: 32, text: "亲密关系常常让我感到受束缚", category: "avoidance" },
+            { id: 33, text: "我担心在亲密关系中失去自我", category: "anxiety" },
+            { id: 34, text: "我认为情感上的独立很重要", category: "avoidance" },
+            { id: 35, text: "当伴侣不在身边时，我会感到孤独和不安全", category: "anxiety" },
+            { id: 36, text: "我倾向于避免过于深入的情感交流", category: "avoidance" }
+        ];
+
+        // 依恋风格分类
+        const attachmentStyles = [
+            { 
+                name: "安全型", 
+                description: "您在亲密关系中感到舒适，既能享受亲密也能保持独立。安全型依恋的人通常能够建立健康、持久的关系。",
+                anxietyRange: { min: 1, max: 3.5 },
+                avoidanceRange: { min: 1, max: 3.5 },
+                class: "secure-attachment",
+                icon: "fas fa-heart"
+            },
+            { 
+                name: "焦虑型", 
+                description: "您渴望亲密关系但常常担心被抛弃，需要很多安慰。焦虑型依恋的人可能在关系中过度敏感，需要持续的确认。",
+                anxietyRange: { min: 3.6, max: 7 },
+                avoidanceRange: { min: 1, max: 3.5 },
+                class: "anxious-attachment",
+                icon: "fas fa-exclamation-triangle"
+            },
+            { 
+                name: "回避型", 
+                description: "您重视独立和自我依靠，对亲密关系感到不适或保持距离。回避型依恋的人可能避免深度情感连接。",
+                anxietyRange: { min: 1, max: 3.5 },
+                avoidanceRange: { min: 3.6, max: 7 },
+                class: "avoidant-attachment",
+                icon: "fas fa-user-shield"
+            },
+            { 
+                name: "恐惧型", 
+                description: "您既渴望亲密又害怕受伤，在关系中表现出矛盾的行为。恐惧型依恋的人可能在亲密和疏远之间摇摆。",
+                anxietyRange: { min: 3.6, max: 7 },
+                avoidanceRange: { min: 3.6, max: 7 },
+                class: "fearful-attachment",
+                icon: "fas fa-skull-crossbones"
+            }
+        ];
+
+        // 应用状态
+        let currentQuestion = 1;
+        let answers = new Array(ecrQuestions.length).fill(null);
+
+        // DOM元素
+        const instructionsSection = document.getElementById('instructions');
+        const questionnaireSection = document.getElementById('questionnaire');
+        const resultsSection = document.getElementById('results');
+        const questionsContainer = document.getElementById('questions-container');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const printBtn = document.getElementById('print-btn');
+        const currentPageSpan = document.getElementById('current-page');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载完成，正在初始化...');
+            
+            // 检查元素是否存在
+            if (!startBtn) {
+                console.error('错误：找不到开始按钮元素');
+                return;
+            }
+            
+            if (!instructionsSection || !questionnaireSection || !resultsSection) {
+                console.error('错误：找不到部分页面元素');
+                return;
+            }
+            
+            console.log('所有DOM元素已找到，正在绑定事件...');
+            
+            // 事件监听 - 修复版：确保正确绑定
+            startBtn.addEventListener('click', startQuestionnaire);
+            prevBtn.addEventListener('click', goToPrevQuestion);
+            nextBtn.addEventListener('click', goToNextQuestion);
+            submitBtn.addEventListener('click', showResults);
+            restartBtn.addEventListener('click', restartQuestionnaire);
+            printBtn.addEventListener('click', printResults);
+            
+            // 初始渲染
+            renderQuestion();
+            updateProgress();
+            
+            console.log('初始化完成！');
+        });
+
+        // 开始测试 - 修复版：添加调试信息
+        function startQuestionnaire() {
+            console.log('开始测试按钮被点击！');
+            
+            // 验证元素
+            if (!instructionsSection || !questionnaireSection) {
+                console.error('错误：无法找到页面元素');
+                return;
+            }
+            
+            // 切换显示状态
+            instructionsSection.classList.add('hidden');
+            questionnaireSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            
+            // 重置为第一题
+            currentQuestion = 1;
+            
+            // 渲染第一题
+            renderQuestion();
+            
+            console.log('测试开始，显示第一题');
+        }
+
+        // 渲染当前问题
+        function renderQuestion() {
+            if (!questionsContainer) {
+                console.error('错误：找不到问题容器');
+                return;
+            }
+            
+            questionsContainer.innerHTML = '';
+            const question = ecrQuestions[currentQuestion - 1];
+            
+            const questionElement = document.createElement('div');
+            questionElement.className = 'question';
+            questionElement.innerHTML = `
+                <div class="question-text">${question.id}. ${question.text}</div>
+                <div class="options">
+                    ${[1, 2, 3, 4, 5, 6, 7].map(value => `
+                        <label class="option ${answers[currentQuestion - 1] === value ? 'selected' : ''}">
+                            <input type="radio" name="question-${question.id}" value="${value}" 
+                                   ${answers[currentQuestion - 1] === value ? 'checked' : ''}>
+                            <span class="option-label">${value}</span> ${getOptionText(value)}
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+            
+            // 添加事件监听 - 选择答案后自动跳转到下一题
+            const radioInputs = questionElement.querySelectorAll('input[type="radio"]');
+            radioInputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    answers[currentQuestion - 1] = parseInt(this.value);
+                    updateProgress();
+                    
+                    // 自动跳转到下一题（如果不是最后一题）
+                    if (currentQuestion < ecrQuestions.length) {
+                        currentQuestion++;
+                        setTimeout(() => {
+                            renderQuestion();
+                        }, 300); // 添加短暂延迟，让用户看到选择效果
+                    } else {
+                        // 如果是最后一题，更新UI显示
+                        setTimeout(() => {
+                            renderQuestion();
+                        }, 300);
+                    }
+                });
+            });
+            
+            questionsContainer.appendChild(questionElement);
+            
+            // 更新页面信息
+            if (currentPageSpan) {
+                currentPageSpan.textContent = currentQuestion;
+            }
+            
+            // 更新按钮状态
+            if (prevBtn) prevBtn.disabled = currentQuestion === 1;
+            if (nextBtn) nextBtn.disabled = currentQuestion === ecrQuestions.length;
+            if (submitBtn) {
+                // 只有在最后一题时才显示提交按钮
+                submitBtn.classList.toggle('hidden', currentQuestion !== ecrQuestions.length);
+                
+                // 如果是最后一题且已回答，启用提交按钮
+                if (currentQuestion === ecrQuestions.length && answers[currentQuestion - 1] !== null) {
+                    submitBtn.disabled = false;
+                } else if (currentQuestion === ecrQuestions.length) {
+                    submitBtn.disabled = true;
+                }
+            }
+            
+            // 如果所有问题都已回答，自动滚动到提交按钮
+            if (currentQuestion === ecrQuestions.length && answers.every(answer => answer !== null) && submitBtn) {
+                submitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // 获取选项文本
+        function getOptionText(value) {
+            const texts = {
+                1: "非常不同意",
+                2: "不同意", 
+                3: "有点不同意",
+                4: "中立",
+                5: "有点同意",
+                6: "同意",
+                7: "非常同意"
+            };
+            return texts[value];
+        }
+
+        // 更新进度
+        function updateProgress() {
+            const answeredCount = answers.filter(answer => answer !== null).length;
+            const totalQuestions = ecrQuestions.length;
+            const progressPercentage = (answeredCount / totalQuestions) * 100;
+            
+            if (progressFill) {
+                progressFill.style.width = `${progressPercentage}%`;
+            }
+            
+            if (progressText) {
+                progressText.textContent = `已回答 ${answeredCount} / ${totalQuestions} 题`;
+                
+                // 如果所有问题都已回答，更新提示信息
+                if (answeredCount === totalQuestions) {
+                    progressText.innerHTML = `<strong>所有问题已回答完毕！可以点击"查看结果"</strong>`;
+                    if (startBtn) startBtn.disabled = false;
+                }
+            }
+        }
+
+        // 上一题
+        function goToPrevQuestion() {
+            if (currentQuestion > 1) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        // 下一题
+        function goToNextQuestion() {
+            if (currentQuestion < ecrQuestions.length) {
+                currentQuestion++;
+                renderQuestion();
+            }
+        }
+
+        // 计算分数
+        function calculateScores() {
+            let anxietyTotal = 0;
+            let avoidanceTotal = 0;
+            let anxietyCount = 0;
+            let avoidanceCount = 0;
+            
+            ecrQuestions.forEach((question, index) => {
+                const answer = answers[index];
+                if (answer !== null) {
+                    if (question.category === "anxiety") {
+                        anxietyTotal += answer;
+                        anxietyCount++;
+                    } else if (question.category === "avoidance") {
+                        avoidanceTotal += answer;
+                        avoidanceCount++;
+                    }
+                }
+            });
+            
+            const anxietyAverage = anxietyCount > 0 ? (anxietyTotal / anxietyCount) : 0;
+            const avoidanceAverage = avoidanceCount > 0 ? (avoidanceTotal / avoidanceCount) : 0;
+            
+            // 确定依恋风格
+            let attachmentStyle = attachmentStyles[0]; // 默认安全型
+            
+            for (const style of attachmentStyles) {
+                if (anxietyAverage >= style.anxietyRange.min && anxietyAverage <= style.anxietyRange.max &&
+                    avoidanceAverage >= style.avoidanceRange.min && avoidanceAverage <= style.avoidanceRange.max) {
+                    attachmentStyle = style;
+                    break;
+                }
+            }
+            
+            return {
+                anxiety: {
+                    total: anxietyTotal,
+                    average: anxietyAverage.toFixed(2),
+                    count: anxietyCount
+                },
+                avoidance: {
+                    total: avoidanceTotal,
+                    average: avoidanceAverage.toFixed(2),
+                    count: avoidanceCount
+                },
+                style: attachmentStyle
+            };
+        }
+
+        // 显示结果 - 修复版：添加调试信息和修复显示问题
+        function showResults() {
+            console.log('查看结果按钮被点击！');
+            
+            // 检查是否所有问题都已回答
+            const allAnswered = answers.every(answer => answer !== null);
+            if (!allAnswered) {
+                alert('请回答所有问题后再查看结果！');
+                return;
+            }
+            
+            // 计算分数
+            const scores = calculateScores();
+            console.log('计算得到的分数：', scores);
+            
+            // 更新分数显示
+            document.getElementById('anxiety-score').textContent = scores.anxiety.average;
+            document.getElementById('avoidance-score').textContent = scores.avoidance.average;
+            document.getElementById('primary-style').textContent = scores.style.name;
+            
+            // 更新进度条
+            setTimeout(() => {
+                const anxietyPercentage = (scores.anxiety.average / 7) * 100;
+                const anxietyBar = document.getElementById('anxiety-bar');
+                if (anxietyBar) {
+                    anxietyBar.style.width = `${anxietyPercentage}%`;
+                }
+            }, 100);
+            
+            // 生成依恋风格描述
+            generateAttachmentStyle(scores);
+            
+            // 生成解读
+            generateInterpretation(scores);
+            
+            // 生成建议
+            generateRecommendations(scores);
+            
+            // 显示结果部分 - 修复：确保正确显示
+            console.log('正在切换到结果页面...');
+            questionnaireSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            
+            // 滚动到结果顶部
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+            console.log('结果页面已显示！');
+        }
+
+        // 生成依恋风格描述
+        function generateAttachmentStyle(scores) {
+            const attachmentStyleContent = document.getElementById('attachment-style-content');
+            const style = scores.style;
+            
+            let styleHTML = `
+                <div class="attachment-card ${style.class}">
+                    <h3><i class="${style.icon}"></i> ${style.name}依恋</h3>
+                    <p>${style.description}</p>
+                    <p><strong>焦虑维度得分：</strong>${scores.anxiety.average}/7分 (分数越高表示焦虑程度越高)</p>
+                    <p><strong>回避维度得分：</strong>${scores.avoidance.average}/7分 (分数越高表示回避程度越高)</p>
+                    <div style="margin-top: 15px; padding: 10px; background: rgba(0,0,0,0.05); border-radius: 5px;">
+                        <p><strong>典型特征：</strong></p>
+                        <ul style="padding-left: 20px; margin-top: 8px;">
+            `;
+            
+            // 根据不同的依恋风格添加特征
+            if (style.name === "安全型") {
+                styleHTML += `
+                    <li>能够建立健康的亲密关系</li>
+                    <li>既能享受亲密也能保持独立</li>
+                    <li>对伴侣有合理的信任</li>
+                    <li>能够有效沟通情感需求</li>
+                    <li>在关系中感到安全舒适</li>
+                `;
+            } else if (style.name === "焦虑型") {
+                styleHTML += `
+                    <li>极度渴望亲密和关注</li>
+                    <li>经常担心被抛弃或不被爱</li>
+                    <li>可能需要持续的 reassurance</li>
+                    <li>对关系中的小变化很敏感</li>
+                    <li>有时会表现出 clingy（粘人）行为</li>
+                `;
+            } else if (style.name === "回避型") {
+                styleHTML += `
+                    <li>重视独立和自给自足</li>
+                    <li>对亲密关系保持一定距离</li>
+                    <li>不习惯依赖他人</li>
+                    <li>可能避免深入的情感交流</li>
+                    <li>在关系中强调自我空间</li>
+                `;
+            } else if (style.name === "恐惧型") {
+                styleHTML += `
+                    <li>既渴望亲密又害怕受伤</li>
+                    <li>在关系中表现出矛盾行为</li>
+                    <li>可能 push-pull（推拉）伴侣</li>
+                    <li>对亲密关系感到 ambivalent（矛盾）</li>
+                    <li>难以建立稳定的情感连接</li>
+                `;
+            }
+            
+            styleHTML += `
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            attachmentStyleContent.innerHTML = styleHTML;
+        }
+
+        // 生成解读
+        function generateInterpretation(scores) {
+            const interpretationContent = document.getElementById('interpretation-content');
+            
+            let interpretationHTML = `
+                <p>成人依恋风格是个体在亲密关系中情感连接的模式，源于早期与照顾者的互动经验，但可以在成年期通过有意识的努力而改变。</p>
+                <div class="recommendation-item">
+                    <h4>焦虑维度解读</h4>
+                    <p>您的焦虑维度得分为 <strong>${scores.anxiety.average}/7分</strong>。${getDimensionInterpretation("anxiety", parseFloat(scores.anxiety.average))}</p>
+                </div>
+                <div class="recommendation-item">
+                    <h4>回避维度解读</h4>
+                    <p>您的回避维度得分为 <strong>${scores.avoidance.average}/7分</strong>。${getDimensionInterpretation("avoidance", parseFloat(scores.avoidance.average))}</p>
+                </div>
+                <div class="recommendation-item">
+                    <h4>综合解读</h4>
+                    <p>基于两个维度的得分，您被归类为 <strong>${scores.style.name}依恋</strong>。${getAttachmentInterpretation(scores.style.name)}</p>
+                </div>
+            `;
+            
+            interpretationContent.innerHTML = interpretationHTML;
+        }
+
+        // 维度解读
+        function getDimensionInterpretation(dimension, score) {
+            if (dimension === "anxiety") {
+                if (score <= 2.5) return "这表明您在亲密关系中很少感到焦虑，对关系有较高的安全感，不太担心被抛弃。";
+                else if (score <= 3.5) return "这表明您在亲密关系中偶尔会感到焦虑，但总体上是安全的，能够建立稳定的关系。";
+                else if (score <= 4.5) return "这表明您在亲密关系中有时会感到焦虑，可能需要伴侣的更多确认和安慰。";
+                else if (score <= 5.5) return "这表明您在亲密关系中经常感到焦虑，可能过度担心被抛弃，需要很多情感确认。";
+                else return "这表明您在亲密关系中极度焦虑，可能严重影响关系的稳定性和您的心理健康。";
+            } else { // avoidance
+                if (score <= 2.5) return "这表明您对亲密关系感到舒适，能够自然地建立情感连接，不害怕依赖他人。";
+                else if (score <= 3.5) return "这表明您对亲密关系基本舒适，但可能保持一定的独立性和个人空间。";
+                else if (score <= 4.5) return "这表明您对亲密关系有一定程度的回避，可能不习惯过度亲密或依赖他人。";
+                else if (score <= 5.5) return "这表明您对亲密关系有明显回避，可能刻意保持情感距离，避免深度连接。";
+                else return "这表明您极度回避亲密关系，可能难以建立深入的情感连接，更倾向于保持完全独立。";
+            }
+        }
+
+        // 依恋风格解读
+        function getAttachmentInterpretation(styleName) {
+            switch(styleName) {
+                case "安全型":
+                    return "安全型依恋是最健康的依恋风格。您通常能够建立稳定、满意的亲密关系，既能享受亲密也能保持适当的独立性。安全型依恋的人通常情绪调节能力较强，能够有效处理关系中的冲突。";
+                case "焦虑型":
+                    return "焦虑型依恋的人渴望亲密但常常担心被抛弃。您可能在关系中过度敏感，需要持续的确认和关注。这种依恋风格可能源于对被拒绝的恐惧，可能导致关系中的不安全感。";
+                case "回避型":
+                    return "回避型依恋的人重视独立和自我依靠。您可能对亲密关系感到不适，倾向于保持情感距离。这种风格可能源于对依赖他人的不信任，可能导致难以建立深度情感连接。";
+                case "恐惧型":
+                    return "恐惧型依恋结合了焦虑和回避的特征。您可能既渴望亲密又害怕受伤，在关系中表现出矛盾的行为。这种风格可能源于对亲密和独立的双重需求冲突，可能导致关系不稳定。";
+                default:
+                    return "";
+            }
+        }
+
+        // 生成建议
+        function generateRecommendations(scores) {
+            const recommendationsContent = document.getElementById('recommendations-content');
+            const style = scores.style;
+            
+            let recommendationsHTML = `
+                <div class="recommendation-item">
+                    <h4><i class="fas fa-brain"></i> 自我觉察</h4>
+                    <p>了解自己的依恋风格是改变的第一步。尝试观察您在亲密关系中的思维和行为模式，特别是当您感到焦虑或想要回避时。</p>
+                </div>
+            `;
+            
+            // 根据不同的依恋风格添加建议
+            if (style.name === "安全型") {
+                recommendationsHTML += `
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-hands-helping"></i> 维持健康关系</h4>
+                        <p>您已经具备了建立健康关系的能力。继续保持开放的沟通，平衡亲密与独立，并帮助伴侣理解您的需求。</p>
+                    </div>
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-users"></i> 支持他人</h4>
+                        <p>您可以成为伴侣的安全港湾，帮助TA建立更安全的依恋模式。保持耐心和理解，特别是当伴侣有不同的依恋需求时。</p>
+                    </div>
+                `;
+            } else if (style.name === "焦虑型") {
+                recommendationsHTML += `
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-meditation"></i> 管理焦虑情绪</h4>
+                        <p>练习正念冥想和深呼吸技巧，当焦虑情绪出现时，尝试识别并接纳它们，而不是被它们控制。</p>
+                    </div>
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-comments"></i> 有效沟通</h4>
+                        <p>学习以健康的方式表达您的需求和担忧，使用"我"陈述句，例如："当...时，我感到..."，而不是指责或要求。</p>
+                    </div>
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-heart"></i> 建立自我价值</h4>
+                        <p>培养不依赖于关系的自我价值感。通过兴趣爱好、个人成就和社交网络来增强自信。</p>
+                    </div>
+                `;
+            } else if (style.name === "回避型") {
+                recommendationsHTML += `
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-door-open"></i> 逐步开放</h4>
+                        <p>从小步骤开始，逐步向信任的人分享您的感受。尝试在安全的环境中练习表达脆弱性。</p>
+                    </div>
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-hands"></i> 学习依赖</h4>
+                        <p>健康的亲密关系需要适度的相互依赖。尝试在小事上向他人求助，体验依赖他人的安全感。</p>
+                    </div>
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-balance-scale"></i> 平衡独立与亲密</h4>
+                        <p>在保持独立性的同时，允许自己体验亲密的积极方面。亲密不意味着失去自我。</p>
+                    </div>
+                `;
+            } else if (style.name === "恐惧型") {
+                recommendationsHTML += `
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-balance-scale"></i> 平衡矛盾需求</h4>
+                        <p>认识到您对亲密和距离的矛盾需求。尝试明确自己的边界，同时允许适度的情感连接。</p>
+                    </div>
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-history"></i> 探索根源</h4>
+                        <p>考虑探索早期经历如何影响您的依恋模式。心理咨询可以帮助您处理这些深层模式。</p>
+                    </div>
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-compass"></i> 一致性行为</h4>
+                        <p>努力在关系中保持一致性，避免在亲近和疏远之间剧烈摇摆，这有助于建立信任。</p>
+                    </div>
+                `;
+            }
+            
+            // 通用建议
+            recommendationsHTML += `
+                <div class="recommendation-item">
+                    <h4><i class="fas fa-user-md"></i> 专业支持</h4>
+                    <p>如果您发现依恋模式严重影响您的关系或幸福感，考虑寻求心理咨询。依恋风格是可以改变的，专业帮助可以加速这个过程。</p>
+                </div>
+                <div class="recommendation-item">
+                    <h4><i class="fas fa-book"></i> 进一步学习</h4>
+                    <p>阅读关于依恋理论的书籍，如《Attached》（《依赖》）或《成人依恋》，可以加深对自己的理解。</p>
+                </div>
+            `;
+            
+            recommendationsContent.innerHTML = recommendationsHTML;
+        }
+
+        // 重新开始测试
+        function restartQuestionnaire() {
+            answers = new Array(ecrQuestions.length).fill(null);
+            currentQuestion = 1;
+            updateProgress();
+            resultsSection.classList.add('hidden');
+            instructionsSection.classList.remove('hidden');
+            
+            // 滚动到顶部
+            instructionsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 打印结果
+        function printResults() {
+            const printWindow = window.open('', '_blank');
+            const scores = calculateScores();
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>成人依恋风格测试（ECR）结果报告</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; }
+                        h1, h2, h3 { color: #333; }
+                        .score-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        .score-table th, .score-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+                        .score-table th { background-color: #f2f2f2; }
+                        .attachment-box { padding: 15px; margin: 15px 0; border-radius: 8px; }
+                        .secure-attachment { background-color: #d4edda; border-left: 6px solid #28a745; }
+                        .anxious-attachment { background-color: #fff3cd; border-left: 6px solid #ffc107; }
+                        .avoidant-attachment { background-color: #d1ecf1; border-left: 6px solid #17a2b8; }
+                        .fearful-attachment { background-color: #f8d7da; border-left: 6px solid #dc3545; }
+                        .recommendation { background-color: #f8f9fa; padding: 15px; margin: 15px 0; }
+                        .footer { margin-top: 30px; font-size: 12px; color: #666; text-align: center; }
+                        ul { padding-left: 20px; }
+                        li { margin-bottom: 5px; }
+                    </style>
+                </head>
+                <body>
+                    <h1>成人依恋风格测试（ECR）结果报告</h1>
+                    <p><strong>测试日期：</strong> ${new Date().toLocaleDateString('zh-CN')}</p>
+                    
+                    <h2>分数汇总</h2>
+                    <table class="score-table">
+                        <tr>
+                            <th>维度</th>
+                            <th>总分</th>
+                            <th>平均分 (1-7)</th>
+                            <th>解释</th>
+                        </tr>
+                        <tr>
+                            <td>焦虑维度</td>
+                            <td>${scores.anxiety.total}</td>
+                            <td>${scores.anxiety.average}</td>
+                            <td>${getDimensionInterpretation("anxiety", parseFloat(scores.anxiety.average))}</td>
+                        </tr>
+                        <tr>
+                            <td>回避维度</td>
+                            <td>${scores.avoidance.total}</td>
+                            <td>${scores.avoidance.average}</td>
+                            <td>${getDimensionInterpretation("avoidance", parseFloat(scores.avoidance.average))}</td>
+                        </tr>
+                    </table>
+                    
+                    <h2>您的依恋风格</h2>
+                    <div class="attachment-box ${scores.style.class}">
+                        <h3>${scores.style.name}依恋</h3>
+                        <p><strong>描述：</strong>${scores.style.description}</p>
+                        <p><strong>综合解读：</strong>${getAttachmentInterpretation(scores.style.name)}</p>
+                    </div>
+                    
+                    <h2>典型特征</h2>
+                    <div class="recommendation">
+                        <ul>
+            `);
+            
+            // 根据不同的依恋风格添加特征
+            if (scores.style.name === "安全型") {
+                printWindow.document.write(`
+                    <li>能够建立健康的亲密关系</li>
+                    <li>既能享受亲密也能保持独立</li>
+                    <li>对伴侣有合理的信任</li>
+                    <li>能够有效沟通情感需求</li>
+                    <li>在关系中感到安全舒适</li>
+                `);
+            } else if (scores.style.name === "焦虑型") {
+                printWindow.document.write(`
+                    <li>极度渴望亲密和关注</li>
+                    <li>经常担心被抛弃或不被爱</li>
+                    <li>可能需要持续的 reassurance</li>
+                    <li>对关系中的小变化很敏感</li>
+                    <li>有时会表现出 clingy（粘人）行为</li>
+                `);
+            } else if (scores.style.name === "回避型") {
+                printWindow.document.write(`
+                    <li>重视独立和自给自足</li>
+                    <li>对亲密关系保持一定距离</li>
+                    <li>不习惯依赖他人</li>
+                    <li>可能避免深入的情感交流</li>
+                    <li>在关系中强调自我空间</li>
+                `);
+            } else if (scores.style.name === "恐惧型") {
+                printWindow.document.write(`
+                    <li>既渴望亲密又害怕受伤</li>
+                    <li>在关系中表现出矛盾行为</li>
+                    <li>可能 push-pull（推拉）伴侣</li>
+                    <li>对亲密关系感到 ambivalent（矛盾）</li>
+                    <li>难以建立稳定的情感连接</li>
+                `);
+            }
+            
+            printWindow.document.write(`
+                        </ul>
+                    </div>
+                    
+                    <h2>重要提示</h2>
+                    <div class="recommendation">
+                        <p>依恋风格不是固定不变的，可以通过自我觉察、学习和新的关系经验而改变。本测试结果仅供参考，不能替代专业心理评估。</p>
+                        <p>如果您发现自己的依恋模式对您的生活和关系造成困扰，建议寻求专业心理咨询师的帮助。</p>
+                    </div>
+                    
+                    <div class="footer">
+                        <p>成人依恋风格测试（ECR） - 亲密关系体验量表</p>
+                        <p>参考: Brennan, K. A., Clark, C. L., & Shaver, P. R. (1998). Self-report measurement of adult attachment: An integrative overview.</p>
+                        <p>© ${new Date().getFullYear()} 心理健康工具 | 仅供教育参考使用</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+            }, 250);
+        }
+    </script>
+</body>
+</html>
